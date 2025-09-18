@@ -1,0 +1,7 @@
+export default function Footer() {
+  return (
+    <footer className="py-6 bg-gray-900 text-white text-center">
+      © {new Date().getFullYear()} Smart Crop Predictor | Built by Dheeraj
+    </footer>
+  );
+}

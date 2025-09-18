@@ -1,0 +1,77 @@
+import { useState } from "react";
+
+export default function PlantPredictor() {
+  const [file, setFile] = useState(null);
+  const [predictions, setPredictions] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleUpload = async () => {
+    if (!file) return alert("Please select an image!");
+
+    setLoading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Prediction request failed");
+
+      const data = await res.json();
+      setPredictions(data.top_predictions);
+    } catch (err) {
+      alert("Error: " + err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-6">
+        <h1 className="text-2xl md:text-3xl font-bold text-center mb-4">
+          🌱 Plant Identifier
+        </h1>
+
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFile(e.target.files[0])}
+          className="w-full mb-4 p-2 border rounded-md"
+        />
+
+        <button
+          onClick={handleUpload}
+          disabled={loading}
+          className={`w-full py-2 rounded-lg text-white ${
+            loading ? "bg-gray-400" : "bg-green-600 hover:bg-green-700"
+          }`}
+        >
+          {loading ? "Predicting..." : "Predict"}
+        </button>
+
+        {predictions.length > 0 && (
+          <div className="mt-6">
+            <h2 className="text-lg font-semibold mb-2">Top Predictions</h2>
+            <ul className="space-y-2">
+              {predictions.map((p, i) => (
+                <li
+                  key={i}
+                  className="flex justify-between bg-gray-50 p-2 rounded-lg"
+                >
+                  <span>{p.crop_name}</span>
+                  <span className="font-medium">
+                    {(p.confidence * 100).toFixed(2)}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
